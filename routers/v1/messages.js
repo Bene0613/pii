@@ -1,34 +1,46 @@
-const express = require ('express'); 
+const express = require('express');
 const router = express.Router();
 
-let messages = [ "Hello Benedicte","Hello Again","Hello Once More"];
+let messages = ["Hello Benedicte", "Hello Again", "Hello Once More"];
 
-router.get("/",  (req, res)=>{
+// GET all messages
+router.get("/", (req, res) => {
     res.json({
-        "status":"success",
-        "data": messages,
-    }); 
+        status: "success",
+        data: messages
+    });
 });
 
-router.get("/:id",  (req, res)=>{ 
-    let id = req.params.id;
-    if(id >= messages.length){
-        res.json({
-            "status": "error",
-            "message": "This message does not exist"
+// GET message by ID
+router.get("/:id", (req, res) => {
+    const id = Number(req.params.id);
+
+    if (isNaN(id) || id < 0 || id >= messages.length) {
+        return res.status(404).json({
+            status: "error",
+            message: "This message does not exist"
         });
     }
 
-    else{
-        res.json(messages[id]);
-    }
+    res.json(messages[id]);
 });
- 
 
-router.post("/", (req, res)=>{
-    let message = req.body.message;
+// POST new message
+router.post("/", (req, res) => {
+    const message = req.body.message;
+
+    if (!message) {
+        return res.status(400).json({
+            status: "error",
+            message: "Message is required"
+        });
+    }
+
     messages.push(message);
-    res.send("POST /messages");
+    res.json({
+        status: "success",
+        data: message
+    });
 });
 
 module.exports = router;
